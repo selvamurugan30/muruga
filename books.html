@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Books</title>
+<style>
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f0f0f0;text-align:center}
+.logo{margin-top:20px}
+.logo img{max-width:120px;height:auto}
+h1{margin:10px 0;font-size:20px}
+.search{margin:15px 0}
+.search input{padding:8px;width:80%;max-width:300px;border:1px solid #ccc;border-radius:6px}
+.book-list{margin:0 auto;max-width:400px;background:#fff;padding:15px;border-radius:8px;text-align:left}
+.book-list ol{margin:0;padding-left:20px}
+.no-record{padding:10px;color:#888;text-align:center}
+footer{margin:30px 0;font-size:14px;color:#666}
+</style>
+</head>
+<body>
+<div class="logo">
+  <img src="pgp-logo.png" alt="PGP Logo">
+</div>
+<h1 id="deptTitle">Books</h1>
+<div class="search">
+  <input type="text" id="search" placeholder="Search books...">
+</div>
+<div class="book-list" id="bookList"></div>
+<footer>© SELVAMURUGAN S</footer>
+<script>
+function getParam(name){ return new URLSearchParams(location.search).get(name); }
+const dept = decodeURIComponent(getParam('dept') || '');
+document.getElementById('deptTitle').textContent = dept ? dept + " - Books" : "Books";
+
+let booksData = [];
+function render(list){
+  const bookList = document.getElementById('bookList');
+  bookList.innerHTML = '';
+  if(!list.length){
+    bookList.innerHTML = '<div class="no-record">No records found</div>';
+    return;
+  }
+  const ol = document.createElement('ol');
+  list.forEach(b => {
+    const title = (typeof b === 'object') ? Object.values(b)[0] : b;
+    const li = document.createElement('li');
+    li.textContent = title;
+    ol.appendChild(li);
+  });
+  bookList.appendChild(ol);
+}
+
+fetch('library_books.json')
+  .then(r=>r.json())
+  .then(data=>{
+    if(dept && data[dept]){
+      booksData = data[dept];
+      render(booksData);
+    } else {
+      render([]);
+    }
+  });
+
+document.getElementById('search').addEventListener('input', function(){
+  const val = this.value.trim().toLowerCase();
+  if(!val){ render(booksData); return; }
+  const filtered = booksData.filter(item => {
+    const title = (typeof item === 'object') ? Object.values(item)[0] : item;
+    return title.toLowerCase().includes(val);
+  });
+  render(filtered);
+});
+</script>
+</body>
+</html>
